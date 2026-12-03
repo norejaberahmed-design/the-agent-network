@@ -7,6 +7,7 @@ type Profile = {
   displayName: string;
   biography: string;
   avatarUrl: string | null;
+  shareContextWithModel: boolean;
   language: string;
   tone: string;
   formality: string;
@@ -79,6 +80,10 @@ export function ProfileEditor({ initial }: { initial: Profile }) {
         <input id="profile-avatar" type="url" inputMode="url" placeholder="https://..." value={avatarUrl} onChange={(event) => setAvatarUrl(event.target.value)} />
         <span className="fine-print">اختياري. استخدم صورة تملك حق استخدامها؛ لا يتم رفع الصورة إلى خادمنا في هذه النسخة.</span>
       </div>
+      <label className="consent-row">
+        <input type="checkbox" checked={profile.shareContextWithModel} onChange={(event) => update("shareContextWithModel", event.target.checked)} />
+        <span><strong>أسمح باستخدام ملفي الشخصي وذكرياتي غير شديدة الحساسية مع نموذج الذكاء الاصطناعي</strong><small>عند التفعيل، قد تُرسل النبذة والتفضيلات والأهداف والذكريات المصنفة كسياقية أو خاصة إلى مزود النموذج الذي تضبطه. الذكريات شديدة الحساسية لا تُرسل أبداً.</small></span>
+      </label>
       <div className="field">
         <label htmlFor="profile-bio">نبذة عن صاحب الهوية</label>
         <textarea id="profile-bio" rows={4} maxLength={1200} value={profile.biography} onChange={(event) => update("biography", event.target.value)} />
