@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { GET, POST } from "@/app/api/v1/me/memories/route";
 import { DELETE, PATCH } from "@/app/api/v1/me/memories/[memoryId]/route";
+import { GET as exportMemories } from "@/app/api/v1/me/memories/export/route";
 import { purgeExpiredPersonalMemories } from "@/modules/runtime/retention";
 
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers()) }));
@@ -140,6 +141,80 @@ suite("personal memory API (PostgreSQL integration)", () => {
     expect(deletion.status).toBe(404);
     expect((await prisma.personalMemory.findUnique({ where: { id: memory.id } }))?.content).toBe("Owner-only fact");
   });
+  it("exports only the authenticated owner's active and archived memories and audits the export", async () => {
+    const active = await prisma.personalMemory.create({
+      data: {
+        userId: ownerId,
+        kind: "CONFIRMED",
+        content: "Exported active memory",
+        sourceType: "USER_STATEMENT",
+        purpose: "Personalize responses",
+        classification: "CONTEXTUAL",
+        confirmedAt: new Date(),
+      },
+    });
+    const archived = await prisma.personalMemory.create({
+      data: {
+        userId: ownerId,
+        kind: "CONFIRMED",
+        content: "Exported archived memory",
+        sourceType: "USER_STATEMENT",
+        purpose: "Historical preference",
+        classification: "PRIVATE",
+        status: "ARCHIVED",
+        confirmedAt: new Date(),
+      },
+    });
+    await prisma.personalMemory.create({
+      data: {
+        userId: ownerId,
+        kind: "CONFIRMED",
+        content: "[deleted]",
+        sourceType: "USER_STATEMENT",
+        purpose: "[deleted]",
+        classification: "CONTEXTUAL",
+        status: "DELETED",
+      },
+    });
+    await prisma.personalMemory.create({
+      data: {
+        userId: otherId,
+        kind: "CONFIRMED",
+        content: "Another owner's private memory",
+        sourceType: "USER_STATEMENT",
+        purpose: "Private",
+        classification: "PRIVATE",
+        confirmedAt: new Date(),
+      },
+    });
+
+    setSession(null);
+    expect((await exportMemories()).status).toBe(401);
+
+    setSession(ownerId);
+    const response = await exportMemories();
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("content-disposition")).toContain("the-agent-network-memory-export.json");
+    const body = await response.json();
+    expect(body).toMatchObject({
+      format: "the-agent-network.personal-memory",
+      schemaVersion: 1,
+    });
+    expect(body.memories.map((memory: { id: string }) => memory.id)).toEqual(
+      expect.arrayContaining([active.id, archived.id]),
+    );
+    expect(body.memories).toHaveLength(2);
+    expect(body.memories.some((memory: { content: string }) => memory.content.includes("Another owner's"))).toBe(false);
+    expect(await prisma.auditEvent.findFirst({
+      where: {
+        actorUserId: ownerId,
+        action: "personal_memory.exported",
+        targetType: "PersonalMemoryExport",
+      },
+    })).toMatchObject({ outcome: "COMPLETED" });
+  });
+
   it("expires old inferred memory, clears its payload, and records an audit event", async () => {
     const expired = await prisma.personalMemory.create({
       data: {
