@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -103,6 +105,8 @@ export default function MemoryManager() {
           {saving ? "جارٍ الحفظ..." : "إضافة إلى ذاكرتي"}
         </button>
       </form>
+      <Link className="agent-save" href="/api/v1/me/memories/export" download>تنزيل نسخة من ذاكرتي (JSON)</Link>
+      <small className="agent-local-note">يشمل التصدير المعلومات النشطة والمؤرشفة الخاصة بحسابك فقط.</small>
       {loading ? <small>جارٍ تحميل الذاكرة...</small> : null}
       {memories.map(memory => (
         <article key={memory.id} className="agent-memory-item">
