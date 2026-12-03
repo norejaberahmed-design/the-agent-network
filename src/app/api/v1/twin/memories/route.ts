@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { apiError } from "@/lib/api-response";
@@ -34,9 +35,15 @@ export async function POST(request: Request) {
   const twin = await prisma.digitalTwin.findUnique({ where: { ownerId: session.user.id }, select: { id: true } });
   if (!twin) return apiError("NOT_FOUND", 404);
 
-  const memory = await prisma.twinMemory.create({
-    data: { ...parsed.data, ownerId: session.user.id, twinId: twin.id, source: "owner" },
-    select: { id: true, title: true, content: true, category: true, classification: true, confidence: true, status: true, createdAt: true },
+  const memory = await prisma.$transaction(async (tx) => {
+    const created = await tx.twinMemory.create({
+      data: { ...parsed.data, ownerId: session.user.id, twinId: twin.id, source: "owner" },
+      select: { id: true, title: true, content: true, category: true, classification: true, confidence: true, status: true, createdAt: true },
+    });
+    await tx.auditEvent.create({
+      data: { actorUserId: session.user.id, ownerType: "USER", ownerId: session.user.id, action: "twin.memory.created", targetType: "TwinMemory", targetId: created.id, outcome: "COMPLETED", correlationId: randomUUID(), metadata: { classification: created.classification, category: created.category } },
+    });
+    return created;
   });
   return Response.json({ data: memory }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
