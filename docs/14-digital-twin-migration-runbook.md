@@ -6,7 +6,8 @@ The repository now has a migration chain for a fresh database:
 
 1. `20261203180000_initial_schema` creates the original platform baseline.
 2. `20261203190000_digital_twin_core` creates twin identity, memory, conversations, and messages.
-3. `20261203200000_twin_persona_versions` adds versioned persona snapshots.\n4. `20261203210000_twin_model_context_consent` adds explicit opt-in consent for sharing profile and memory context with the AI model.
+3. `20261203200000_twin_persona_versions` adds versioned persona snapshots.
+4. `20261203210000_twin_model_context_consent` adds explicit opt-in consent for sharing profile and memory context with the AI model.
 
 The baseline migration is intended for a **new empty database**. Do not run it blindly against the existing Render database: the existing platform tables may already have been created outside Prisma Migrate, and the baseline would then fail because those tables exist.
 
