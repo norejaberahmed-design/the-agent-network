@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { apiError } from "@/lib/api-response";
@@ -16,10 +17,19 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ me
     return apiError("VALIDATION_FAILED", 422);
   }
   const { memoryId } = await params;
-  const result = await prisma.twinMemory.updateMany({
-    where: { id: memoryId, ownerId: session.user.id },
-    data: { status: body.status as "ACTIVE" | "ARCHIVED" | "DELETED" },
+  const current = await prisma.twinMemory.findFirst({ where: { id: memoryId, ownerId: session.user.id }, select: { id: true, classification: true, category: true } });
+  if (!current) return apiError("NOT_FOUND", 404);
+  const status = body.status as "ACTIVE" | "ARCHIVED" | "DELETED";
+  await prisma.$transaction(async (tx) => {
+    await tx.twinMemory.update({
+      where: { id: memoryId },
+      data: status === "DELETED"
+        ? { status, title: "محذوفة", content: "" }
+        : { status },
+    });
+    await tx.auditEvent.create({
+      data: { actorUserId: session.user.id, ownerType: "USER", ownerId: session.user.id, action: status === "DELETED" ? "twin.memory.deleted" : status === "ARCHIVED" ? "twin.memory.archived" : "twin.memory.restored", targetType: "TwinMemory", targetId: memoryId, outcome: "COMPLETED", correlationId: randomUUID(), metadata: { classification: current.classification, category: current.category } },
+    });
   });
-  if (result.count !== 1) return apiError("NOT_FOUND", 404);
-  return Response.json({ data: { id: memoryId, status: body.status } }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ data: { id: memoryId, status } }, { headers: { "Cache-Control": "no-store" } });
 }
