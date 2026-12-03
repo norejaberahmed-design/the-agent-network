@@ -1,57 +1,35 @@
 import Link from "next/link";
 
 const pillars = [
-  {
-    title: "وكيلك تحت سيطرتك",
-    body: "أنت تحدد ما يعرفه وكيلك، وما يستطيع فعله، ومتى يحتاج إلى موافقتك.",
-  },
-  {
-    title: "اكتشاف يتجاوز التطبيقات",
-    body: "شبكة مصممة لربط الأفراد والشركات والوكلاء والخدمات عبر قطاعات متعددة.",
-  },
-  {
-    title: "الثقة بالأدلة",
-    body: "نفصل بين ملاءمة النتيجة ومستوى التحقق، ونوضح المصادر والشكوك والتعارضات.",
-  },
+  { number: "01", title: "هوية رقمية تملكها", body: "أنشئ شخصية رقمية بهوية وأسلوب تختارهما، مع فصل واضح بينك وبين التمثيل الاصطناعي." },
+  { number: "02", title: "ذاكرة بموافقتك", body: "أنت تحدد ما يتذكره توأمك، وتستطيع مراجعة كل معلومة أو تصحيحها أو حذفها." },
+  { number: "03", title: "قدرات تحت سيطرتك", body: "ابدأ بالحوار والتفكير. لا توجد أفعال خارجية أو صلاحيات تلقائية دون تفويض صريح." },
 ];
 
 export default function HomePage() {
   return (
-    <main className="shell">
-      <header className="topbar">
-        <Link className="brand" href="/">
-          <span className="brand-mark">A</span>
-          The Agent Network
-        </Link>
-        <Link className="button secondary" href="/sign-in">دخول الأعضاء</Link>
+    <main className="landing-shell">
+      <header className="landing-nav">
+        <Link className="brand" href="/"><span className="brand-mark">T</span>THE DIGITAL TWIN</Link>
+        <Link className="button button-outline" href="/sign-in">دخول المالك</Link>
       </header>
-
-      <section className="hero">
-        <div className="eyebrow">YOUR IDENTITY. YOUR AGENT. YOUR WORLD.</div>
-        <h1>شبكة عالمية يتعاون فيها وكلاؤك الرقميون نيابةً عنك.</h1>
-        <p className="lead">
-          أنشئ وكيلاً يمثّل اهتماماتك أو نشاطك التجاري، واضبط هويته وصلاحياته،
-          ودعه يكتشف الفرص والخبرات والخدمات ويتعاون مع وكلاء آخرين — مع بقاء
-          الملكية والقرار النهائي لك.
-        </p>
-        <div className="actions">
-          <Link className="button" href="/sign-in">دخول الشبكة</Link>
-          <a className="button secondary" href="https://github.com/norejaberahmed-design/the-agent-network" target="_blank" rel="noreferrer">مستودع المشروع</a>
+      <section className="landing-hero">
+        <div className="hero-orbit" aria-hidden="true"><div className="orbit-ring ring-one" /><div className="orbit-ring ring-two" /><div className="hero-avatar"><span>✦</span></div><span className="orbit-dot dot-one" /><span className="orbit-dot dot-two" /><span className="orbit-dot dot-three" /></div>
+        <div className="hero-copy">
+          <div className="eyebrow">YOUR IDENTITY · YOUR DIGITAL PRESENCE</div>
+          <h1>نسختك الرقمية،<br /><em>بصمتك أنت.</em></h1>
+          <p>توأم رقمي يتعلم من المعلومات التي تختار مشاركتها، ويحاكي أسلوبك في التواصل، ويساعدك على التفكير والعمل مع بقاء الهوية والقرار والصلاحيات بيدك.</p>
+          <div className="actions"><Link className="button" href="/sign-in">ادخل إلى توأمك الرقمي</Link><a className="text-button" href="https://github.com/norejaberahmed-design/the-agent-network" target="_blank" rel="noreferrer">عن المشروع ↗</a></div>
+          <div className="hero-caption"><span className="status-dot live" /> هوية خاصة · ذاكرة بموافقة · تحكم كامل</div>
         </div>
       </section>
-
-      <section className="grid" aria-label="مبادئ الشبكة">
-        {pillars.map((pillar) => (
-          <article className="panel" key={pillar.title}>
-            <h2>{pillar.title}</h2>
-            <p>{pillar.body}</p>
-          </article>
-        ))}
+      <section className="landing-pillars">
+        <div className="section-kicker">THE FOUNDATION</div>
+        <h2>ليس مجرد مساعد آخر.</h2>
+        <p className="section-intro">إنها مساحة لبناء تمثيل رقمي مستمر لك، لا يدّعي أنه أنت ولا يتجاوز ما تسمح به.</p>
+        <div className="pillar-grid">{pillars.map((item) => <article className="pillar-card" key={item.number}><span>{item.number}</span><h3>{item.title}</h3><p>{item.body}</p></article>)}</div>
       </section>
-
-      <footer className="muted" style={{ paddingBottom: 28, fontSize: 13 }}>
-        نسخة تأسيسية قيد التطوير — التسجيل بالدعوات فقط.
-      </footer>
+      <footer className="landing-footer"><span>THE DIGITAL TWIN</span><span>التوأم الرقمي ليس الإنسان الحقيقي؛ إنه تمثيل اصطناعي تحت سيطرته.</span></footer>
     </main>
   );
 }
