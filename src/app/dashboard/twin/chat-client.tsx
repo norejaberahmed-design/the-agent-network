@@ -15,16 +15,28 @@ export function TwinChatClient() {
   const bottom = useRef<HTMLDivElement>(null);
   const active = conversations.find((item) => item.id === activeId);
 
-  async function load() {
-    const response = await fetch("/api/v1/twin/conversations", { cache: "no-store" });
-    if (!response.ok) return;
-    const body = await response.json();
-    const items = body.data as Conversation[];
-    setConversations(items);
-    if (items.length && !activeId) setActiveId(items[0].id);
-  }
-
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    async function initialize() {
+      const response = await fetch("/api/v1/twin/conversations", { cache: "no-store" });
+      if (!response.ok) return;
+      const body = await response.json();
+      const items = body.data as Conversation[];
+      if (items.length) {
+        setConversations(items);
+        setActiveId(items[0].id);
+        return;
+      }
+      const created = await fetch("/api/v1/twin/conversations", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+      });
+      if (!created.ok) return;
+      const newBody = await created.json();
+      const first = { ...newBody.data, messages: [] };
+      setConversations([first]);
+      setActiveId(first.id);
+    }
+    void initialize();
+  }, []);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [active?.messages.length]);
 
   async function createConversation() {
