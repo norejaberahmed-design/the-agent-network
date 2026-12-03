@@ -290,6 +290,7 @@ model DigitalTwin {
   goals               String[] @default([])
   boundaries          String[] @default([])
   avatarUrl           String?
+  shareContextWithModel Boolean @default(false)
   configurationVersion Int     @default(1)
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
