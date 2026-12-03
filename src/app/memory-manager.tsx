@@ -103,6 +103,8 @@ export default function MemoryManager() {
           {saving ? "جارٍ الحفظ..." : "إضافة إلى ذاكرتي"}
         </button>
       </form>
+      <a className="agent-save" href="/api/v1/me/memories/export">تنزيل نسخة من ذاكرتي (JSON)</a>
+      <small className="agent-local-note">يشمل التصدير المعلومات النشطة والمؤرشفة الخاصة بحسابك فقط.</small>
       {loading ? <small>جارٍ تحميل الذاكرة...</small> : null}
       {memories.map(memory => (
         <article key={memory.id} className="agent-memory-item">
