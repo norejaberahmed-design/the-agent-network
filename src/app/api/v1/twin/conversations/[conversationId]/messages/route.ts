@@ -37,17 +37,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ con
       orderBy: { createdAt: "asc" },
       take: 32,
     }),
-    prisma.twinMemory.findMany({
-      where: {
-        twinId: conversation.twinId,
-        ownerId: session.user.id,
-        status: "ACTIVE",
-        classification: { in: ["CONTEXTUAL", "PRIVATE"] },
-      },
-      select: { title: true, content: true, category: true },
-      orderBy: { updatedAt: "desc" },
-      take: 40,
-    }),
+    conversation.twin.shareContextWithModel
+      ? prisma.twinMemory.findMany({
+          where: {
+            twinId: conversation.twinId,
+            ownerId: session.user.id,
+            status: "ACTIVE",
+            classification: { in: ["CONTEXTUAL", "PRIVATE"] },
+          },
+          select: { title: true, content: true, category: true },
+          orderBy: { updatedAt: "desc" },
+          take: 40,
+        })
+      : Promise.resolve([]),
   ]);
 
   const generated = await generateTwinReply({
