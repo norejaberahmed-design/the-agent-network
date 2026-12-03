@@ -37,12 +37,13 @@ export const auth = betterAuth({
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/sign-up/email") return;
+      const requestHeaders = ctx.headers ?? new Headers();
 
       const email =
         typeof ctx.body?.email === "string" ? ctx.body.email.trim().toLowerCase() : "";
       const bootstrapToken = process.env.TAN_BOOTSTRAP_TOKEN;
       const bootstrapEmail = process.env.TAN_BOOTSTRAP_ADMIN_EMAIL?.toLowerCase();
-      const suppliedBootstrapToken = ctx.headers.get("x-bootstrap-token");
+      const suppliedBootstrapToken = requestHeaders.get("x-bootstrap-token");
 
       if (
         bootstrapToken &&
@@ -111,6 +112,7 @@ export const auth = betterAuth({
     }),
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/sign-up/email") return;
+      const requestHeaders = ctx.headers ?? new Headers();
 
       const newSession = ctx.context.newSession;
       const invitationToken = ctx.headers.get("x-invitation-token");
