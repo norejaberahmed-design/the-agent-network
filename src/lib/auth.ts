@@ -54,7 +54,7 @@ export const auth = betterAuth({
         return;
       }
 
-      const invitationToken = ctx.headers.get("x-invitation-token");
+      const invitationToken = requestHeaders.get("x-invitation-token");
       if (!invitationToken || !email) {
         throw new APIError("FORBIDDEN", {
           message: "A valid invitation is required to create an account.",
@@ -78,7 +78,7 @@ export const auth = betterAuth({
         });
       }
 
-      const reservationId = ctx.headers.get("x-invitation-reservation-id");
+      const reservationId = requestHeaders.get("x-invitation-reservation-id");
       if (!reservationId || !/^[0-9a-f-]{36}$/i.test(reservationId)) {
         throw new APIError("FORBIDDEN", {
           message: "A valid invitation redemption request is required.",
@@ -115,10 +115,10 @@ export const auth = betterAuth({
       const requestHeaders = ctx.headers ?? new Headers();
 
       const newSession = ctx.context.newSession;
-      const invitationToken = ctx.headers.get("x-invitation-token");
+      const invitationToken = requestHeaders.get("x-invitation-token");
       if (!newSession || !invitationToken) return;
 
-      const reservationId = ctx.headers.get("x-invitation-reservation-id");
+      const reservationId = requestHeaders.get("x-invitation-reservation-id");
       const email = newSession.user.email.trim().toLowerCase();
       const tokenHash = sha256(invitationToken);
       const now = new Date();
