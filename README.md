@@ -1,8 +1,8 @@
 # The Agent Network
 
-**Your identity. Your agent. Your world.**
+**Your identity. Your digital twin. Your world.**
 
-The Agent Network is a proposed global, interoperable network in which people and organizations can own digital agents that represent their explicitly configured interests, capabilities, needs, and goals. Agents can discover other agents and public information, evaluate evidence, and coordinate conversations or workflows within owner-defined permissions.
+The Agent Network is being reoriented around an owner-controlled **Digital Human Twin**: a persistent digital representation with an owner-configured identity and persona, approved memories, private conversations, and delegated capabilities. Specialist agents and the wider network become supporting capabilities beneath the person’s twin.
 
 This repository is the engineering and product source of truth. Requirements, security boundaries, data governance, interoperability contracts, and validation gates precede implementation.
 
@@ -45,7 +45,7 @@ This repository is the engineering and product source of truth. Requirements, se
 - `docs/09-risk-register.md` — product, technical, legal, security, and commercial risks.
 - `docs/10-implementation-baseline.md` — initial implementation choices and first vertical slice.
 - `docs/11-initial-data-model.md` — initial relational model and integrity requirements.
-- `docs/12-api-contracts-v1.md` — first API contracts and activation status.
+- `docs/12-api-contracts-v1.md` — first API contracts and activation status.\n- `docs/13-digital-human-twin-product-architecture.md` — Digital Human Twin product and target architecture.\n- `docs/14-digital-twin-migration-runbook.md` — safe migration guidance for fresh and existing databases.\n- `docs/adr/ADR-001-digital-human-twin-primary-product.md` — primary product decision.
 - `docs/ar/overview.md` — Arabic project overview.
 
 ## Implementation status
