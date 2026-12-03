@@ -50,6 +50,8 @@ jobs:
         run: npx prisma validate
       - name: Generate Prisma client
         run: npm run db:generate
+      - name: Apply database migrations
+        run: npm run db:deploy
       - name: Lint
         run: npm run lint
       - name: Typecheck
