@@ -56,7 +56,7 @@ export function MemoryManager({ initial }: { initial: Memory[] }) {
         <button className="button" type="submit" disabled={busy}>{busy ? "جارٍ الحفظ..." : "حفظ في الذاكرة"}</button>
       </form>
       <section className="memory-list">
-        <div className="section-heading"><div><div className="eyebrow">محتوى الذاكرة</div><h2>ذكرياتك المحفوظة</h2></div><span className="pill">{memories.filter((item) => item.status === "ACTIVE").length} نشطة</span></div>
+        <div className="section-heading"><div><div className="eyebrow">محتوى الذاكرة</div><h2>ذكرياتك المحفوظة</h2></div><div className="memory-heading-actions"><span className="pill">{memories.filter((item) => item.status === "ACTIVE").length} نشطة</span><a className="text-button" href="/api/v1/twin/memories/export">تصدير الذاكرة ↓</a></div></div>
         {memories.length === 0 ? <div className="empty-state">لا توجد ذكريات بعد. أضف أول معلومة تريد أن يعرفها توأمك.</div> : memories.map((memory) => (
           <article className="memory-card" key={memory.id}>
             <div className="memory-card-top"><strong>{memory.title}</strong><span className="pill">{memory.status === "ACTIVE" ? "نشطة" : "مؤرشفة"}</span></div>
