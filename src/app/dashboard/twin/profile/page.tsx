@@ -1,0 +1,24 @@
+import Link from "next/link";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { TwinNav } from "@/app/dashboard/twin-nav";
+import { ProfileEditor } from "@/app/dashboard/twin/profile-editor";
+
+export const dynamic = "force-dynamic";
+
+export default async function TwinProfilePage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/sign-in");
+  const twin = await prisma.digitalTwin.findUnique({ where: { ownerId: session.user.id } });
+  if (!twin) redirect("/dashboard");
+  return (
+    <main className="workspace-shell">
+      <header className="workspace-topbar"><Link className="brand" href="/dashboard"><span className="brand-mark">T</span>التوأم الرقمي</Link><span className="muted">{session.user.name || session.user.email}</span></header>
+      <TwinNav />
+      <section className="page-heading"><div className="eyebrow">الهوية والسلوك</div><h1>من هو توأمك الرقمي؟</h1><p>حدد طريقة حديثه وما يعرفه عن أسلوبك وأهدافك. هذه الإعدادات قابلة للتعديل في أي وقت.</p></section>
+      <ProfileEditor initial={{ displayName: twin.displayName, biography: twin.biography, language: twin.language, tone: twin.tone, formality: twin.formality, communicationStyle: twin.communicationStyle, decisionStyle: twin.decisionStyle, interests: twin.interests, goals: twin.goals, boundaries: twin.boundaries }} />
+    </main>
+  );
+}
