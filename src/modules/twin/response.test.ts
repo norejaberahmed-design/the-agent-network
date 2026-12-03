@@ -15,7 +15,7 @@ describe("digital twin response adapter", () => {
     const result = await generateTwinReply({
       twin: {
         displayName: "توأمي",
-        biography: "",
+        biography: "",\n        shareContextWithModel: false,
         language: "ar",
         tone: "friendly",
         formality: "balanced",
