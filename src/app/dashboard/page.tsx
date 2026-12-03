@@ -33,7 +33,7 @@ export default async function DashboardPage() {
       <header className="workspace-topbar"><Link className="brand" href="/dashboard"><span className="brand-mark">T</span>التوأم الرقمي</Link><span className="muted">{session.user.name || session.user.email}</span></header>
       <TwinNav />
       <section className="twin-welcome">
-        <div className="twin-presence"><div className="avatar-orb"><span>✦</span></div><div><div className="eyebrow">هويتك الرقمية الخاصة</div><h1>{twin.displayName}</h1><p>{twin.biography || "شخصيتك الرقمية تبدأ من هنا. أضف معلوماتك واهتماماتك لتشكيل هويتها."}</p></div></div>
+        <div className="twin-presence"><div className="avatar-orb" style={twin.avatarUrl ? { backgroundImage: `url("${twin.avatarUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>{twin.avatarUrl ? null : <span>✦</span>}</div><div><div className="eyebrow">هويتك الرقمية الخاصة</div><h1>{twin.displayName}</h1><p>{twin.biography || "شخصيتك الرقمية تبدأ من هنا. أضف معلوماتك واهتماماتك لتشكيل هويتها."}</p></div></div>
         <Link className="button" href="/dashboard/twin/profile">تخصيص الشخصية</Link>
       </section>
       <section className="metric-grid">
