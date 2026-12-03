@@ -13,6 +13,12 @@ export default async function TwinProfilePage() {
   if (!session) redirect("/sign-in");
   const twin = await prisma.digitalTwin.findUnique({ where: { ownerId: session.user.id } });
   if (!twin) redirect("/dashboard");
+  const versions = await prisma.twinPersonaVersion.findMany({
+    where: { twinId: twin.id },
+    select: { id: true, version: true, createdAt: true },
+    orderBy: { version: "desc" },
+    take: 8,
+  });
   return (
     <main className="workspace-shell">
       <header className="workspace-topbar"><Link className="brand" href="/dashboard"><span className="brand-mark">T</span>التوأم الرقمي</Link><span className="muted">{session.user.name || session.user.email}</span></header>
