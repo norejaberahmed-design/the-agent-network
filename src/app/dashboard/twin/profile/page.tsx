@@ -18,7 +18,7 @@ export default async function TwinProfilePage() {
       <header className="workspace-topbar"><Link className="brand" href="/dashboard"><span className="brand-mark">T</span>التوأم الرقمي</Link><span className="muted">{session.user.name || session.user.email}</span></header>
       <TwinNav />
       <section className="page-heading"><div className="eyebrow">الهوية والسلوك</div><h1>من هو توأمك الرقمي؟</h1><p>حدد طريقة حديثه وما يعرفه عن أسلوبك وأهدافك. هذه الإعدادات قابلة للتعديل في أي وقت.</p></section>
-      <ProfileEditor initial={{ displayName: twin.displayName, biography: twin.biography, language: twin.language, tone: twin.tone, formality: twin.formality, communicationStyle: twin.communicationStyle, decisionStyle: twin.decisionStyle, interests: twin.interests, goals: twin.goals, boundaries: twin.boundaries }} />
+      <ProfileEditor initial={{ displayName: twin.displayName, biography: twin.biography, avatarUrl: twin.avatarUrl, language: twin.language, tone: twin.tone, formality: twin.formality, communicationStyle: twin.communicationStyle, decisionStyle: twin.decisionStyle, interests: twin.interests, goals: twin.goals, boundaries: twin.boundaries }} />
     </main>
   );
 }
