@@ -19,6 +19,12 @@ export default async function TwinProfilePage() {
       <TwinNav />
       <section className="page-heading"><div className="eyebrow">الهوية والسلوك</div><h1>من هو توأمك الرقمي؟</h1><p>حدد طريقة حديثه وما يعرفه عن أسلوبك وأهدافك. هذه الإعدادات قابلة للتعديل في أي وقت.</p></section>
       <ProfileEditor initial={{ displayName: twin.displayName, biography: twin.biography, avatarUrl: twin.avatarUrl, language: twin.language, tone: twin.tone, formality: twin.formality, communicationStyle: twin.communicationStyle, decisionStyle: twin.decisionStyle, interests: twin.interests, goals: twin.goals, boundaries: twin.boundaries }} />
+      <section className="version-history">
+        <div className="eyebrow">سجل الشخصية</div>
+        <h2>إصدارات إعداداتك</h2>
+        <p className="muted">يُحفظ إصدار جديد عند إنشاء الشخصية أو تعديلها، لتتبع تطورها.</p>
+        <div className="version-list">{versions.map((version) => <div className="version-row" key={version.id}><strong>الإصدار {version.version}</strong><span>{version.createdAt.toLocaleString("ar-SA")}</span></div>)}</div>
+      </section>
     </main>
   );
 }
