@@ -6,7 +6,7 @@ The repository now has a migration chain for a fresh database:
 
 1. `20261203180000_initial_schema` creates the original platform baseline.
 2. `20261203190000_digital_twin_core` creates twin identity, memory, conversations, and messages.
-3. `20261203200000_twin_persona_versions` adds versioned persona snapshots.
+3. `20261203200000_twin_persona_versions` adds versioned persona snapshots.\n4. `20261203210000_twin_model_context_consent` adds explicit opt-in consent for sharing profile and memory context with the AI model.
 
 The baseline migration is intended for a **new empty database**. Do not run it blindly against the existing Render database: the existing platform tables may already have been created outside Prisma Migrate, and the baseline would then fail because those tables exist.
 
@@ -49,4 +49,4 @@ The twin chat adapter is disabled unless all required server-side values are con
 - `TWIN_AI_API_KEY`
 - `TWIN_AI_MODEL`
 
-Keep credentials out of source control and client-side environment variables. Without the key and model, chat remains in transparent offline mode. No paid provider is enabled by default.
+Keep credentials out of source control and client-side environment variables. Without the key and model, chat remains in transparent offline mode. Personal profile and memory context are excluded from model requests unless the owner explicitly enables the consent control in their profile. Highly sensitive memories are always excluded. No paid provider is enabled by default.
