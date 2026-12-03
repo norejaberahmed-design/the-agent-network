@@ -16,6 +16,8 @@ const suite = enabled ? describe : describe.skip;
 const suffix = randomUUID();
 const ownerId = `memory-owner-${suffix}`;
 const otherId = `memory-other-${suffix}`;
+const exportOwnerId = `memory-export-owner-${suffix}`;
+const exportOtherId = `memory-export-other-${suffix}`;
 
 function setSession(userId: string | null) {
   vi.mocked(auth.api.getSession).mockResolvedValue(
@@ -42,7 +44,7 @@ suite("personal memory API (PostgreSQL integration)", () => {
   });
 
   afterAll(async () => {
-    await prisma.user.deleteMany({ where: { id: { in: [ownerId, otherId] } } });
+    await prisma.user.deleteMany({ where: { id: { in: [ownerId, otherId, exportOwnerId, exportOtherId] } } });
     vi.mocked(auth.api.getSession).mockReset();
   });
 
@@ -142,9 +144,13 @@ suite("personal memory API (PostgreSQL integration)", () => {
     expect((await prisma.personalMemory.findUnique({ where: { id: memory.id } }))?.content).toBe("Owner-only fact");
   });
   it("exports only the authenticated owner's active and archived memories and audits the export", async () => {
+    await prisma.user.createMany({ data: [
+      { id: exportOwnerId, name: "Export Owner", email: `memory-export-owner-${suffix}@example.invalid` },
+      { id: exportOtherId, name: "Export Other", email: `memory-export-other-${suffix}@example.invalid` },
+    ] });
     const active = await prisma.personalMemory.create({
       data: {
-        userId: ownerId,
+        userId: exportOwnerId,
         kind: "CONFIRMED",
         content: "Exported active memory",
         sourceType: "USER_STATEMENT",
@@ -155,7 +161,7 @@ suite("personal memory API (PostgreSQL integration)", () => {
     });
     const archived = await prisma.personalMemory.create({
       data: {
-        userId: ownerId,
+        userId: exportOwnerId,
         kind: "CONFIRMED",
         content: "Exported archived memory",
         sourceType: "USER_STATEMENT",
@@ -167,7 +173,7 @@ suite("personal memory API (PostgreSQL integration)", () => {
     });
     await prisma.personalMemory.create({
       data: {
-        userId: ownerId,
+        userId: exportOwnerId,
         kind: "CONFIRMED",
         content: "[deleted]",
         sourceType: "USER_STATEMENT",
@@ -178,7 +184,7 @@ suite("personal memory API (PostgreSQL integration)", () => {
     });
     await prisma.personalMemory.create({
       data: {
-        userId: otherId,
+        userId: exportOtherId,
         kind: "CONFIRMED",
         content: "Another owner's private memory",
         sourceType: "USER_STATEMENT",
@@ -191,7 +197,7 @@ suite("personal memory API (PostgreSQL integration)", () => {
     setSession(null);
     expect((await exportMemories()).status).toBe(401);
 
-    setSession(ownerId);
+    setSession(exportOwnerId);
     const response = await exportMemories();
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
@@ -208,7 +214,7 @@ suite("personal memory API (PostgreSQL integration)", () => {
     expect(body.memories.some((memory: { content: string }) => memory.content.includes("Another owner's"))).toBe(false);
     expect(await prisma.auditEvent.findFirst({
       where: {
-        actorUserId: ownerId,
+        actorUserId: exportOwnerId,
         action: "personal_memory.exported",
         targetType: "PersonalMemoryExport",
       },
