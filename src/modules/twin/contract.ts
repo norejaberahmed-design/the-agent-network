@@ -5,6 +5,7 @@ const textList = z.array(z.string().trim().min(1).max(120)).max(20);
 export const twinProfileSchema = z.object({
   displayName: z.string().trim().min(2).max(80),
   biography: z.string().trim().max(1200).default(""),
+  avatarUrl: z.string().url().max(2048).refine((value) => new URL(value).protocol === "https:").nullable().default(null),
   language: z.enum(["ar", "en"]).default("ar"),
   tone: z.enum(["friendly", "professional", "calm", "direct"]).default("friendly"),
   formality: z.enum(["casual", "balanced", "formal"]).default("balanced"),
