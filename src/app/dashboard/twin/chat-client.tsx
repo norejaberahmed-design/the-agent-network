@@ -90,7 +90,7 @@ export function TwinChatClient() {
           <textarea rows={2} maxLength={8000} value={text} onChange={(e) => setText(e.target.value)} placeholder="اكتب ما تريد أن تناقشه مع توأمك..." disabled={!activeId || busy} />
           <button className="button" type="submit" disabled={!activeId || !text.trim() || busy}>{busy ? "..." : "إرسال"}</button>
         </form>
-        <p className="fine-print">التوأم الرقمي هو تمثيل ذكاء اصطناعي وليس الشخص الحقيقي. لا تتوفر قدرات الصوت أو تنفيذ الأعمال الخارجية في هذه النسخة.</p>
+        <p className="fine-print">التوأم الرقمي تمثيل اصطناعي وليس الشخص الحقيقي. عند ربط نموذج، تُرسل رسائلك إليه؛ ولا تُرسل بيانات ملفك وذكرياتك إلا إذا فعّلت الموافقة في إعدادات الشخصية. لا تتوفر قدرات الصوت أو تنفيذ الأعمال الخارجية في هذه النسخة.</p>
       </section>
     </div>
   );
