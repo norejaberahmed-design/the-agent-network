@@ -57,6 +57,17 @@ enum AuditOutcome {
   FAILED
 }
 
+enum TwinMemoryStatus {
+  ACTIVE
+  ARCHIVED
+  DELETED
+}
+
+enum TwinMessageRole {
+  USER
+  TWIN
+}
+
 model User {
   id            String       @id @default(cuid())
   name          String
@@ -70,6 +81,9 @@ model User {
   accounts      Account[]
   memberships   Membership[]
   ownedAgents   Agent[]      @relation("UserOwnedAgents")
+  digitalTwin   DigitalTwin?
+  twinMemories  TwinMemory[]
+  twinConversations TwinConversation[]
   invitations   Invitation[] @relation("InvitationCreatedBy")
   auditEvents   AuditEvent[] @relation("AuditActor")
 }
@@ -259,4 +273,74 @@ model AuditEvent {
   @@index([ownerType, ownerId, occurredAt])
   @@index([agentId, occurredAt])
   @@index([correlationId])
+}
+
+
+model DigitalTwin {
+  id                  String   @id @default(cuid())
+  ownerId             String   @unique
+  displayName         String
+  biography           String   @default("")
+  language            String   @default("ar")
+  tone                String   @default("friendly")
+  formality           String   @default("balanced")
+  communicationStyle  String   @default("")
+  decisionStyle       String   @default("")
+  interests           String[] @default([])
+  goals               String[] @default([])
+  boundaries          String[] @default([])
+  avatarUrl           String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  owner               User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  memories            TwinMemory[]
+  conversations       TwinConversation[]
+
+  @@index([updatedAt])
+}
+
+model TwinMemory {
+  id             String           @id @default(cuid())
+  twinId         String
+  ownerId        String
+  title          String
+  content        String
+  category       String           @default("fact")
+  source         String           @default("owner")
+  classification DataClassification @default(PRIVATE)
+  confidence     Float            @default(1)
+  status         TwinMemoryStatus @default(ACTIVE)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  twin           DigitalTwin      @relation(fields: [twinId], references: [id], onDelete: Cascade)
+  owner          User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([twinId, status, createdAt])
+  @@index([ownerId, status])
+}
+
+model TwinConversation {
+  id        String       @id @default(cuid())
+  twinId    String
+  ownerId   String
+  title     String       @default("محادثة جديدة")
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  twin      DigitalTwin  @relation(fields: [twinId], references: [id], onDelete: Cascade)
+  owner     User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  messages TwinMessage[]
+
+  @@index([ownerId, updatedAt])
+  @@index([twinId, updatedAt])
+}
+
+model TwinMessage {
+  id             String           @id @default(cuid())
+  conversationId String
+  role           TwinMessageRole
+  content        String
+  createdAt      DateTime         @default(now())
+  conversation  TwinConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
 }
