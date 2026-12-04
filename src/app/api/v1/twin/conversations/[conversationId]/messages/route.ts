@@ -53,9 +53,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ con
   ]);
 
   const generated = await generateTwinReply({
-    twin: conversation.twin,
+    twin: conversation.twin as unknown as Parameters<typeof generateTwinReply>[0]["twin"],
     memories,
-    messages: history,
+    messages: history.map((message) => ({ role: message.role === "USER" ? "USER" as const : "TWIN" as const, content: message.content })),
   });
   const twinMessage = await prisma.twinMessage.create({
     data: { conversationId, role: "TWIN", content: generated.content },
