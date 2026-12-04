@@ -16,7 +16,7 @@ function sha256(value: string) {
 export const auth = betterAuth({
   secret,
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
-  database: prismaAdapter(prisma, { provider: "postgresql" }),
+  database: prismaAdapter(prisma, { provider: "sqlite" }),
   user: {
     additionalFields: {
       platformRole: {
