@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { organizationAgentPermissions } from "./access-policy";
+import { organizationAgentPermissions, type OrganizationAgentRole } from "./access-policy";
 
 export async function getAgentAccess(agentId: string, userId: string) {
   const agent = await prisma.agent.findUnique({
@@ -45,7 +45,7 @@ export async function getAgentAccess(agentId: string, userId: string) {
   if (!membership) return null;
   return {
     agent,
-    ...organizationAgentPermissions(membership.role),
+    ...organizationAgentPermissions(membership.role as OrganizationAgentRole),
     ownerType: "ORGANIZATION" as const,
     ownerId: agent.organizationOwnerId,
   };
