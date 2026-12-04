@@ -8,6 +8,8 @@ import { ProfileEditor } from "@/app/dashboard/twin/profile-editor";
 
 export const dynamic = "force-dynamic";
 
+const toStringArray = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+
 export default async function TwinProfilePage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
@@ -24,7 +26,7 @@ export default async function TwinProfilePage() {
       <header className="workspace-topbar"><Link className="brand" href="/dashboard"><span className="brand-mark">T</span>التوأم الرقمي</Link><span className="muted">{session.user.name || session.user.email}</span></header>
       <TwinNav />
       <section className="page-heading"><div className="eyebrow">الهوية والسلوك</div><h1>من هو توأمك الرقمي؟</h1><p>حدد طريقة حديثه وما يعرفه عن أسلوبك وأهدافك. هذه الإعدادات قابلة للتعديل في أي وقت.</p></section>
-      <ProfileEditor initial={{ displayName: twin.displayName, biography: twin.biography, avatarUrl: twin.avatarUrl, shareContextWithModel: twin.shareContextWithModel, language: twin.language, tone: twin.tone, formality: twin.formality, communicationStyle: twin.communicationStyle, decisionStyle: twin.decisionStyle, interests: twin.interests, goals: twin.goals, boundaries: twin.boundaries }} />
+      <ProfileEditor initial={{ displayName: twin.displayName, biography: twin.biography, avatarUrl: twin.avatarUrl, shareContextWithModel: twin.shareContextWithModel, language: twin.language, tone: twin.tone, formality: twin.formality, communicationStyle: twin.communicationStyle, decisionStyle: twin.decisionStyle, interests: toStringArray(twin.interests), goals: toStringArray(twin.goals), boundaries: toStringArray(twin.boundaries) }} />
       <section className="version-history">
         <div className="eyebrow">سجل الشخصية</div>
         <h2>إصدارات إعداداتك</h2>
