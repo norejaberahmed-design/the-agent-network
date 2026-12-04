@@ -6,6 +6,7 @@ on:
       - "build/**"
       - "docs/**"
       - main
+      - "product/**"
   pull_request:
 
 permissions:
@@ -19,17 +20,6 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-          POSTGRES_USER: tan
-          POSTGRES_PASSWORD: tan_local_only
-          POSTGRES_DB: the_agent_network
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U tan -d the_agent_network"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     env:
       DATABASE_URL: file:./ci.db
       BETTER_AUTH_SECRET: ci-only-secret-that-is-at-least-thirty-two-characters
