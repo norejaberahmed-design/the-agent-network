@@ -121,7 +121,7 @@ model Invitation {
   intendedEmail  String?
   organizationId String?
   role           String?
-  status         String @default(PENDING)
+  status         String @default("PENDING")
   expiresAt      DateTime
   redeemedAt     DateTime?
   reservationId  String?          @unique
@@ -146,7 +146,7 @@ model Agent {
   primaryLanguage   String          @default("ar")
   supportedLanguages Json     @default("[\"ar\", \"en\"]")
   discoverable      Boolean         @default(false)
-  status            String     @default(DRAFT)
+  status            String     @default("DRAFT")
   configurationVersion Int          @default(1)
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
@@ -202,7 +202,7 @@ model PermissionGrant {
   maxUses        Int?
   uses           Int         @default(0)
   version        Int         @default(1)
-  status         String @default(ACTIVE)
+  status         String @default("ACTIVE")
   createdAt      DateTime    @default(now())
   revokedAt      DateTime?
   agent          Agent       @relation(fields: [agentId], references: [id], onDelete: Cascade)
@@ -267,9 +267,9 @@ model TwinMemory {
   content        String
   category       String           @default("fact")
   source         String           @default("owner")
-  classification String @default(PRIVATE)
+  classification String @default("PRIVATE")
   confidence     Float            @default(1)
-  status         String @default(ACTIVE)
+  status         String @default("ACTIVE")
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
   twin           DigitalTwin      @relation(fields: [twinId], references: [id], onDelete: Cascade)
