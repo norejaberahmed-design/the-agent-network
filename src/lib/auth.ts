@@ -16,7 +16,7 @@ function sha256(value: string) {
 export const auth = betterAuth({
   secret,
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
-  database: prismaAdapter(prisma, { provider: "postgresql" }),
+  database: prismaAdapter(prisma, { provider: "sqlite" }),
   user: {
     additionalFields: {
       platformRole: {
@@ -37,12 +37,13 @@ export const auth = betterAuth({
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/sign-up/email") return;
+      const requestHeaders = ctx.headers ?? new Headers();
 
       const email =
         typeof ctx.body?.email === "string" ? ctx.body.email.trim().toLowerCase() : "";
       const bootstrapToken = process.env.TAN_BOOTSTRAP_TOKEN;
       const bootstrapEmail = process.env.TAN_BOOTSTRAP_ADMIN_EMAIL?.toLowerCase();
-      const suppliedBootstrapToken = ctx.headers.get("x-bootstrap-token");
+      const suppliedBootstrapToken = requestHeaders.get("x-bootstrap-token");
 
       if (
         bootstrapToken &&
@@ -53,7 +54,7 @@ export const auth = betterAuth({
         return;
       }
 
-      const invitationToken = ctx.headers.get("x-invitation-token");
+      const invitationToken = requestHeaders.get("x-invitation-token");
       if (!invitationToken || !email) {
         throw new APIError("FORBIDDEN", {
           message: "A valid invitation is required to create an account.",
@@ -77,7 +78,7 @@ export const auth = betterAuth({
         });
       }
 
-      const reservationId = ctx.headers.get("x-invitation-reservation-id");
+      const reservationId = requestHeaders.get("x-invitation-reservation-id");
       if (!reservationId || !/^[0-9a-f-]{36}$/i.test(reservationId)) {
         throw new APIError("FORBIDDEN", {
           message: "A valid invitation redemption request is required.",
@@ -111,12 +112,13 @@ export const auth = betterAuth({
     }),
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/sign-up/email") return;
+      const requestHeaders = ctx.headers ?? new Headers();
 
       const newSession = ctx.context.newSession;
-      const invitationToken = ctx.headers.get("x-invitation-token");
+      const invitationToken = requestHeaders.get("x-invitation-token");
       if (!newSession || !invitationToken) return;
 
-      const reservationId = ctx.headers.get("x-invitation-reservation-id");
+      const reservationId = requestHeaders.get("x-invitation-reservation-id");
       const email = newSession.user.email.trim().toLowerCase();
       const tokenHash = sha256(invitationToken);
       const now = new Date();

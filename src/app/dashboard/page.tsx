@@ -3,7 +3,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { AgentCreateForm } from "./agent-create-form";
+import { TwinSetupForm } from "./twin/setup-form";
+import { TwinNav } from "./twin-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -11,45 +12,41 @@ export default async function DashboardPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
 
-  const agents = await prisma.agent.findMany({
-    where: { ownerType: "USER", userOwnerId: session.user.id },
-    select: { id: true, name: true, purpose: true, status: true, discoverable: true, createdAt: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const twin = await prisma.digitalTwin.findUnique({ where: { ownerId: session.user.id } });
+  if (!twin) {
+    return (
+      <main className="workspace-shell">
+        <header className="workspace-topbar"><Link className="brand" href="/"><span className="brand-mark">T</span>التوأم الرقمي</Link><span className="muted">{session.user.name || session.user.email}</span></header>
+        <section className="setup-intro"><div className="eyebrow">YOUR DIGITAL HUMAN TWIN</div><h1>ابدأ ببناء نسختك الرقمية التي تتحكم بها.</h1><p>شخصية رقمية تتشكل من المعلومات التي تختار مشاركتها، وتتحدث بأسلوبك، وتساعدك على التفكير والعمل ضمن حدودك.</p></section>
+        <TwinSetupForm ownerName={session.user.name || ""} />
+      </main>
+    );
+  }
+
+  const [memoryCount, conversationCount] = await Promise.all([
+    prisma.twinMemory.count({ where: { twinId: twin.id, ownerId: session.user.id, status: "ACTIVE" } }),
+    prisma.twinConversation.count({ where: { twinId: twin.id, ownerId: session.user.id } }),
+  ]);
 
   return (
-    <main className="shell">
-      <header className="topbar">
-        <Link className="brand" href="/"><span className="brand-mark">A</span>The Agent Network</Link>
-        <div style={{ display: "flex", gap: 14, alignItems: "center" }}><Link className="muted" href="/dashboard/organizations">مساحات المؤسسات</Link><span className="muted">{session.user.name || session.user.email}</span></div>
-      </header>
-      <section className="hero" style={{ paddingTop: 28 }}>
-        <div className="eyebrow">OWNER WORKSPACE</div>
-        <h1 style={{ fontSize: 38 }}>مساحة وكلائك</h1>
-        <p className="lead">أنشئ وكلاءك وأدر إعداداتهم. يبدأ كل وكيل كمسودة وغير قابل للاكتشاف حتى تفعّل ذلك صراحةً.</p>
+    <main className="workspace-shell">
+      <header className="workspace-topbar"><Link className="brand" href="/dashboard"><span className="brand-mark">T</span>التوأم الرقمي</Link><span className="muted">{session.user.name || session.user.email}</span></header>
+      <TwinNav />
+      <section className="twin-welcome">
+        <div className="twin-presence"><div className="avatar-orb" style={twin.avatarUrl ? { backgroundImage: `url("${twin.avatarUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>{twin.avatarUrl ? null : <span>✦</span>}</div><div><div className="eyebrow">هويتك الرقمية الخاصة</div><h1>{twin.displayName}</h1><p>{twin.biography || "شخصيتك الرقمية تبدأ من هنا. أضف معلوماتك واهتماماتك لتشكيل هويتها."}</p></div></div>
+        <Link className="button" href="/dashboard/twin/profile">تخصيص الشخصية</Link>
       </section>
-      <AgentCreateForm />
-      <section style={{ paddingBottom: 60 }}>
-        <h2>الوكلاء ({agents.length})</h2>
-        {agents.length === 0 ? (
-          <div className="panel"><p>لم تنشئ أي وكيل بعد. ابدأ بإنشاء أول وكيل.</p></div>
-        ) : (
-          <div className="list">
-            {agents.map((agent) => (
-              <article className="agent-row" key={agent.id}>
-                <div>
-                  <Link href={`/dashboard/agents/${agent.id}`}><strong>{agent.name}</strong></Link>
-                  <p className="muted" style={{ margin: "6px 0 0" }}>{agent.purpose}</p>
-                </div>
-                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <span className="pill">{agent.status === "DRAFT" ? "مسودة" : agent.status}</span>
-                  <span className="muted" style={{ fontSize: 12 }}>{agent.discoverable ? "قابل للاكتشاف" : "خاص"}</span>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+      <section className="metric-grid">
+        <article className="metric-card"><span>ذكريات نشطة</span><strong>{memoryCount}</strong><Link href="/dashboard/twin/memories">إدارة الذاكرة ←</Link></article>
+        <article className="metric-card"><span>المحادثات الخاصة</span><strong>{conversationCount}</strong><Link href="/dashboard/twin/chat">فتح المحادثة ←</Link></article>
+        <article className="metric-card"><span>اللغة الأساسية</span><strong>{twin.language === "ar" ? "العربية" : "English"}</strong><Link href="/dashboard/twin/profile">إعدادات الهوية ←</Link></article>
       </section>
+      <section className="dashboard-grid">
+        <article className="feature-card feature-primary"><div className="eyebrow">01 / TALK</div><h2>تحدث مع شخصيتك الرقمية</h2><p>ناقش الأفكار والأهداف، واختبر كيف تستخدم الشخصية المعلومات التي وافقت على حفظها.</p><Link className="button" href="/dashboard/twin/chat">ابدأ محادثة</Link></article>
+        <article className="feature-card"><div className="eyebrow">02 / MEMORY</div><h2>ذاكرة تبنيها أنت</h2><p>أضف الحقائق والتفضيلات والأهداف. يمكنك مراجعة كل معلومة أو أرشفتها أو حذفها.</p><Link className="text-button" href="/dashboard/twin/memories">افتح مركز الذاكرة ←</Link></article>
+        <article className="feature-card"><div className="eyebrow">03 / PERSONA</div><h2>أسلوب يعكس اختياراتك</h2><p>حدد نبرة الحديث، درجة الرسمية، أسلوب التواصل، وطريقة تفضيلك لاتخاذ القرار.</p><Link className="text-button" href="/dashboard/twin/profile">اضبط الشخصية ←</Link></article>
+      </section>
+      <section className="trust-note"><strong>التحكم لك دائماً</strong><p>هذه النسخة لا ترسل رسائل أو تنفذ مشتريات أو تعاقدات أو أي إجراء خارجي. ربط الذكاء الاصطناعي اختياري، والصوت والصورة الرمزية والتصرفات المفوضة مراحل لاحقة تحتاج موافقات مستقلة.</p></section>
     </main>
   );
 }

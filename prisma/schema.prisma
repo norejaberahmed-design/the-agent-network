@@ -3,59 +3,27 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
-enum MembershipRole {
-  OWNER
-  ADMIN
-  AGENT_MANAGER
-  OPERATOR
-  AUDITOR
-  VIEWER
-}
 
-enum AgentOwnerType {
-  USER
-  ORGANIZATION
-}
 
-enum AgentStatus {
-  DRAFT
-  ACTIVE
-  PAUSED
-  SUSPENDED
-  REVOKED
-}
 
-enum DataClassification {
-  PUBLIC
-  CONTEXTUAL
-  PRIVATE
-  HIGHLY_SENSITIVE
-}
 
-enum GrantStatus {
-  ACTIVE
-  REVOKED
-  EXPIRED
-}
 
-enum InvitationStatus {
-  PENDING
-  RESERVED
-  REDEEMED
-  REVOKED
-  EXPIRED
-}
 
-enum AuditOutcome {
-  ALLOWED
-  DENIED
-  COMPLETED
-  FAILED
-}
+
+
+
+
+
+
+
+
+
+
+
 
 model User {
   id            String       @id @default(cuid())
@@ -70,6 +38,9 @@ model User {
   accounts      Account[]
   memberships   Membership[]
   ownedAgents   Agent[]      @relation("UserOwnedAgents")
+  digitalTwin   DigitalTwin?
+  twinMemories  TwinMemory[]
+  twinConversations TwinConversation[]
   invitations   Invitation[] @relation("InvitationCreatedBy")
   auditEvents   AuditEvent[] @relation("AuditActor")
 }
@@ -134,7 +105,7 @@ model Membership {
   id             String         @id @default(cuid())
   organizationId String
   userId         String
-  role           MembershipRole
+  role           String
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -149,8 +120,8 @@ model Invitation {
   tokenHash      String           @unique
   intendedEmail  String?
   organizationId String?
-  role           MembershipRole?
-  status         InvitationStatus @default(PENDING)
+  role           String?
+  status         String @default("PENDING")
   expiresAt      DateTime
   redeemedAt     DateTime?
   reservationId  String?          @unique
@@ -166,16 +137,16 @@ model Invitation {
 
 model Agent {
   id                String          @id @default(cuid())
-  ownerType         AgentOwnerType
+  ownerType         String
   userOwnerId       String?
   organizationOwnerId String?
   name              String
   publicDescription String?
   purpose           String
   primaryLanguage   String          @default("ar")
-  supportedLanguages String[]       @default(["ar", "en"])
+  supportedLanguages Json     @default("[\"ar\", \"en\"]")
   discoverable      Boolean         @default(false)
-  status            AgentStatus     @default(DRAFT)
+  status            String     @default("DRAFT")
   configurationVersion Int          @default(1)
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
@@ -196,7 +167,7 @@ model AgentCapability {
   agentId     String
   key         String
   description String
-  languages   String[] @default([])
+  languages   Json     @default("[]")
   createdAt   DateTime @default(now())
   agent       Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
 
@@ -207,10 +178,10 @@ model AgentFieldPolicy {
   id             String              @id @default(cuid())
   agentId        String
   fieldKey       String
-  classification DataClassification
+  classification String
   publicVisible  Boolean             @default(false)
-  allowedPurposes String[]           @default([])
-  allowedAudiences String[]          @default([])
+  allowedPurposes Json     @default("[]")
+  allowedAudiences Json     @default("[]")
   retentionDays  Int?
   policyVersion  Int                 @default(1)
   createdAt      DateTime            @default(now())
@@ -224,14 +195,14 @@ model PermissionGrant {
   id             String      @id @default(cuid())
   agentId        String
   purpose        String
-  actionScope    String[]
-  targetScope    String[]
-  dataScope      String[]
+  actionScope    Json
+  targetScope    Json
+  dataScope      Json
   expiresAt      DateTime
   maxUses        Int?
   uses           Int         @default(0)
   version        Int         @default(1)
-  status         GrantStatus @default(ACTIVE)
+  status         String @default("ACTIVE")
   createdAt      DateTime    @default(now())
   revokedAt      DateTime?
   agent          Agent       @relation(fields: [agentId], references: [id], onDelete: Cascade)
@@ -243,12 +214,12 @@ model AuditEvent {
   id             String       @id @default(cuid())
   actorUserId    String?
   agentId        String?
-  ownerType      AgentOwnerType?
+  ownerType      String?
   ownerId        String?
   action         String
   targetType     String?
   targetId       String?
-  outcome        AuditOutcome
+  outcome        String
   policyVersion  String?
   correlationId  String
   metadata       Json?
@@ -259,4 +230,90 @@ model AuditEvent {
   @@index([ownerType, ownerId, occurredAt])
   @@index([agentId, occurredAt])
   @@index([correlationId])
+}
+
+
+model DigitalTwin {
+  id                  String   @id @default(cuid())
+  ownerId             String   @unique
+  displayName         String
+  biography           String   @default("")
+  language            String   @default("ar")
+  tone                String   @default("friendly")
+  formality           String   @default("balanced")
+  communicationStyle  String   @default("")
+  decisionStyle       String   @default("")
+  interests           Json     @default("[]")
+  goals               Json     @default("[]")
+  boundaries          Json     @default("[]")
+  avatarUrl           String?
+  shareContextWithModel Boolean @default(false)
+  configurationVersion Int     @default(1)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  owner               User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  memories            TwinMemory[]
+  conversations       TwinConversation[]
+  personaVersions     TwinPersonaVersion[]
+
+  @@index([updatedAt])
+}
+
+model TwinMemory {
+  id             String           @id @default(cuid())
+  twinId         String
+  ownerId        String
+  title          String
+  content        String
+  category       String           @default("fact")
+  source         String           @default("owner")
+  classification String @default("PRIVATE")
+  confidence     Float            @default(1)
+  status         String @default("ACTIVE")
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  twin           DigitalTwin      @relation(fields: [twinId], references: [id], onDelete: Cascade)
+  owner          User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([twinId, status, createdAt])
+  @@index([ownerId, status])
+}
+
+model TwinConversation {
+  id        String       @id @default(cuid())
+  twinId    String
+  ownerId   String
+  title     String       @default("محادثة جديدة")
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  twin      DigitalTwin  @relation(fields: [twinId], references: [id], onDelete: Cascade)
+  owner     User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  messages TwinMessage[]
+
+  @@index([ownerId, updatedAt])
+  @@index([twinId, updatedAt])
+}
+
+model TwinMessage {
+  id             String           @id @default(cuid())
+  conversationId String
+  role           String
+  content        String
+  createdAt      DateTime         @default(now())
+  conversation  TwinConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+
+model TwinPersonaVersion {
+  id        String      @id @default(cuid())
+  twinId    String
+  version   Int
+  snapshot  Json
+  createdAt DateTime    @default(now())
+  twin      DigitalTwin @relation(fields: [twinId], references: [id], onDelete: Cascade)
+
+  @@unique([twinId, version])
+  @@index([twinId, createdAt])
 }
