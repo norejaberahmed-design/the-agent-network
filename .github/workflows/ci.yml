@@ -19,10 +19,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    services:
-      postgres:
-        image: postgres:16
-        env:
+    env:
           POSTGRES_USER: tan
           POSTGRES_PASSWORD: tan_local_only
           POSTGRES_DB: the_agent_network
@@ -34,7 +31,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      DATABASE_URL: postgresql://tan:tan_local_only@localhost:5432/the_agent_network?schema=public
+      DATABASE_URL: file:./ci.db
       BETTER_AUTH_SECRET: ci-only-secret-that-is-at-least-thirty-two-characters
       BETTER_AUTH_URL: http://localhost:3000
       NEXT_PUBLIC_BETTER_AUTH_URL: http://localhost:3000
@@ -50,7 +47,7 @@ jobs:
         run: npx prisma validate
       - name: Generate Prisma client
         run: npm run db:generate
-      - name: Apply database migrations
+      - name: Create SQLite schema
         run: npm run db:deploy
       - name: Lint
         run: npm run lint
