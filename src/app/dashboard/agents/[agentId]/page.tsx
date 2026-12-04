@@ -78,6 +78,9 @@ export default async function AgentDetailPage({
           canManage={access.canManageFieldPolicies}
           initialPolicies={fieldPolicies.map((policy) => ({
             ...policy,
+            classification: policy.classification as "PUBLIC" | "CONTEXTUAL" | "PRIVATE" | "HIGHLY_SENSITIVE",
+            allowedPurposes: Array.isArray(policy.allowedPurposes) ? policy.allowedPurposes.filter((value): value is string => typeof value === "string") : [],
+            allowedAudiences: Array.isArray(policy.allowedAudiences) ? policy.allowedAudiences.filter((value): value is string => typeof value === "string") : [],
             updatedAt: policy.updatedAt.toISOString(),
           }))}
         />
@@ -88,6 +91,10 @@ export default async function AgentDetailPage({
           canManage={access.canManagePermissions}
           initialGrants={grants.map((grant) => ({
             ...grant,
+            status: grant.status,
+            actionScope: Array.isArray(grant.actionScope) ? grant.actionScope.filter((value): value is string => typeof value === "string") : [],
+            targetScope: Array.isArray(grant.targetScope) ? grant.targetScope.filter((value): value is string => typeof value === "string") : [],
+            dataScope: Array.isArray(grant.dataScope) ? grant.dataScope.filter((value): value is string => typeof value === "string") : [],
             expiresAt: grant.expiresAt.toISOString(),
             createdAt: grant.createdAt.toISOString(),
             revokedAt: grant.revokedAt?.toISOString() ?? null,
